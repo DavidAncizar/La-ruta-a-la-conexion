@@ -1,32 +1,34 @@
 # La ruta a la conexión
 
-Experiencia web con seis juegos. La aplicación incluye registro e inicio de sesión, un panel para acceder a los retos, selección de personajes y seguimiento del progreso.
+Proyecto personal de gamificación educativa. La experiencia reúne seis juegos con selección de personajes, un panel de retos y seguimiento del progreso.
 
-## Tecnologías
+## Arquitectura · Backend as a Service (BaaS)
 
-- **React y TypeScript** para la interfaz y **React Router** para la navegación.
-- **Vite** para el entorno de desarrollo y la compilación.
-- **Supabase** para la autenticación y los datos que utiliza la aplicación.
+La aplicación se ejecuta en el navegador y se comunica con **Supabase** mediante su SDK de JavaScript. Supabase proporciona los servicios de autenticación y datos que consume el frontend.
 
-## Ejecutar en local
+```mermaid
+flowchart LR
+    U["Estudiante o administrador"] --> F["Aplicación web · React y TypeScript"]
+    F --> S["Supabase · BaaS"]
+    S --> A["Supabase Auth"]
+    S --> D["PostgreSQL · perfiles, juegos y progreso"]
+```
 
-1. Instala Node.js y npm. Desde la raíz, ejecuta `npm ci`.
-2. Crea un archivo `.env.local` con la URL del proyecto Supabase y su clave pública de cliente.
-
-   ```dotenv
-   VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
-   VITE_SUPABASE_ANON_KEY=tu-clave-publica
-   ```
-
-3. Ejecuta `npm run dev` y abre la dirección que muestra Vite.
-
-El flujo completo necesita un proyecto Supabase con el esquema y la configuración de autenticación que espera el código. La configuración del cliente está en [`src/lib/supabaseClient.ts`](src/lib/supabaseClient.ts).
-
-`npm run build` compila TypeScript y genera la aplicación para distribución. `npm run preview` sirve esa compilación en local.
+- **Frontend.** React y TypeScript implementan la interfaz y los juegos. React Router organiza las rutas y Vite compila la aplicación.
+- **Sesión y perfiles.** Supabase Auth gestiona la identidad. El [contexto de autenticación](src/context/AuthContext.tsx) consulta el perfil asociado a la sesión y lo comparte con la interfaz.
+- **Progreso.** El frontend usa los juegos y los registros de progreso para calcular qué niveles y mundos se muestran como desbloqueados. Las reglas están reunidas en [`src/lib/progression.ts`](src/lib/progression.ts).
+- **Administración.** El [panel administrativo](src/pages/admin/AdminPage.tsx) consulta perfiles y progreso. Para operaciones como eliminar estudiantes, invoca funciones de base de datos mediante Supabase RPC.
 
 ## Estructura
 
-- [`src/pages/game/`](src/pages/game) contiene los juegos y sus componentes.
-- [`src/context/`](src/context) contiene el contexto de autenticación.
-- [`src/lib/`](src/lib) reúne la configuración del cliente, el progreso y otras funciones compartidas.
-- [`public/`](public) contiene los recursos estáticos.
+| Ruta | Contenido |
+| --- | --- |
+| [`src/pages/game/`](src/pages/game) | Juegos y sus componentes. |
+| [`src/routes/`](src/routes) | Navegación y acceso a rutas protegidas. |
+| [`src/context/`](src/context) | Estado compartido de autenticación. |
+| [`src/lib/`](src/lib) | Cliente de Supabase, reglas de progreso y utilidades. |
+| [`public/`](public) | Recursos estáticos. |
+
+## Uso del proyecto
+
+Este repositorio público presenta un proyecto personal. Para reutilizar o redistribuir el código o los recursos, consulta primero con el autor.
